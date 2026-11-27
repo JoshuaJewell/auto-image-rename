@@ -10,6 +10,12 @@ Sign up [here](https://azure.microsoft.com/en-gb/products/cognitive-services/com
 #### Add your API key in the file
 In `renamer.jl`, add your API Key and endpoint.
 
+#### Install the Julia packages
+The script loads HTTP, JSON and FileIO:
+```
+julia -e 'using Pkg; Pkg.add(["HTTP", "JSON", "FileIO"])'
+```
+
 #### Run script
 ```
 julia renamer.jl path_to_images_dir

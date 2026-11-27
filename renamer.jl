@@ -85,7 +85,7 @@ end
 
 function main()
     if length(ARGS) != 1
-        println("Usage: julia script.jl <absolute_path_of_image_directory>")
+        println("Usage: julia renamer.jl <absolute_path_of_image_directory>")
         return
     end
 

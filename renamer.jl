@@ -33,10 +33,38 @@ function get_extension(file)
     return ext
 end
 
+# A caption is used as a file name: path separators in it would point into a
+# (missing) subdirectory, so replace them.
+function safe_name(caption)
+    return replace(strip(caption), r"[/\\\0]" => "-")
+end
+
+# First free path for `name * ext` in `base_dir`: "name.ext", then
+# "name (2).ext", "name (3).ext", ... A path that already is `old_path` counts
+# as free, so running the script twice leaves already-renamed images alone.
+function free_path(base_dir, name, ext, old_path)
+    candidate = joinpath(base_dir, name * ext)
+    n = 2
+    while ispath(candidate) && !samefile(candidate, old_path)
+        candidate = joinpath(base_dir, string(name, " (", n, ")", ext))
+        n += 1
+    end
+    return candidate
+end
+
 function rename_img(old_path, new_name, base_dir)
     if is_exists(old_path)
         ext = get_extension(old_path)
-        new_path = joinpath(base_dir, new_name * ext)
+        name = safe_name(new_name)
+        if isempty(name)
+            println("Empty caption, not renaming ", old_path)
+            return
+        end
+        new_path = free_path(base_dir, name, ext, old_path)
+        if samefile(new_path, old_path)
+            println("Already named ", old_path)
+            return
+        end
         mv(old_path, new_path)
         println("Renaming ", old_path, " to ", new_path)
     end

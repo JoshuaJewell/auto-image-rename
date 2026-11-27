@@ -33,6 +33,12 @@ end
         r = run_on(Dict("a.jpg" => "AC/DC poster"))
         @test r == Dict("AC-DC poster.jpg" => "a.jpg")
     end
+    @testset "a caption too long for a file name skips only that image" begin
+        # ENAMETOOLONG used to propagate to main's catch and end the run, so
+        # every later image stayed unrenamed.
+        r = run_on(Dict("a.jpg" => "x"^300, "b.jpg" => "a dog"))
+        @test r == Dict("a.jpg" => "a.jpg", "a dog.jpg" => "b.jpg")
+    end
     @testset "extension case is kept" begin
         r = run_on(Dict("a.JPG" => "a cat"))
         @test r == Dict("a cat.JPG" => "a.JPG")

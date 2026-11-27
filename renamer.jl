@@ -104,9 +104,16 @@ function init(directory)
     for image in images
         file_path = full_path(directory, image)
         println("Processing image - ", image)
-        new_name = get_caption(file_path)
-        if new_name !== nothing
-            rename_img(file_path, new_name, directory)
+        # One image that cannot be renamed (a caption too long for a file
+        # name, a character the file system refuses) is reported and skipped;
+        # it used to end the whole run through main's catch.
+        try
+            new_name = get_caption(file_path)
+            if new_name !== nothing
+                rename_img(file_path, new_name, directory)
+            end
+        catch e
+            println("Could not rename ", image, " - ", e)
         end
     end
 end
